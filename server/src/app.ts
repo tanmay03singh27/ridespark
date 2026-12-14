@@ -26,8 +26,9 @@ export function createApp({ geo = new OsmGeoProvider() }: { geo?: GeoProvider } 
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          // 'unsafe-inline' for styles only: React style props and Leaflet set inline styles.
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'https://tile.openstreetmap.org'],
           connectSrc: ["'self'"],
         },

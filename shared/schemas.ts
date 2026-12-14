@@ -81,8 +81,8 @@ const rideFields = {
   destination: placeSchema,
   pickupNotes: optionalText(200, 'Pickup notes'),
   departureAt: z.iso.datetime({ offset: true, message: 'Enter a valid departure date and time' }),
-  seatsTotal: z.number().int('Seats must be a whole number').min(1, 'Offer at least 1 seat').max(8, 'At most 8 seats'),
-  pricePerSeat: z.number().int('Price must be in whole rupees').min(0, 'Price cannot be negative').max(100000, 'Price is too high'),
+  seatsTotal: z.number({ error: 'Choose how many seats you offer' }).int('Seats must be a whole number').min(1, 'Offer at least 1 seat').max(8, 'At most 8 seats'),
+  pricePerSeat: z.number({ error: 'Enter a price per seat (0 for free)' }).int('Price must be in whole rupees').min(0, 'Price cannot be negative').max(100000, 'Price is too high'),
   vehicleModel: trimmed(2, 60, 'Vehicle model'),
   vehicleColor: optionalText(30, 'Vehicle colour'),
   vehiclePlate: optionalText(20, 'Number plate'),
@@ -116,7 +116,7 @@ export const rideSearchSchema = z.object({
   toLng: coord.pipe(z.number().min(-180).max(180)).optional(),
   fromLabel: z.string().trim().max(200).optional(),
   toLabel: z.string().trim().max(200).optional(),
-  radiusKm: z.coerce.number().min(1).max(100).default(15),
+  radiusKm: z.coerce.number().min(1).max(100).default(5),
   departAfter: z.iso.datetime({ offset: true }).optional(),
   departBefore: z.iso.datetime({ offset: true }).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
@@ -128,7 +128,7 @@ export const rideSearchSchema = z.object({
 export type RideSearchQuery = z.input<typeof rideSearchSchema>;
 
 export const bookingRequestSchema = z.object({
-  seats: z.number().int().min(1, 'Request at least 1 seat').max(8, 'At most 8 seats'),
+  seats: z.number({ error: 'Choose how many seats you need' }).int().min(1, 'Request at least 1 seat').max(8, 'At most 8 seats'),
   message: optionalText(300, 'Message'),
 });
 export type BookingRequestInput = z.input<typeof bookingRequestSchema>;

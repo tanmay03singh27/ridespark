@@ -47,7 +47,8 @@ const scopeOf = <T extends string>(req: Request, allowed: readonly T[], fallback
 
 export function apiRouter(geo: GeoProvider): Router {
   const api = Router();
-  const authLimiter = limiter(15, 20);
+  // Sign-in/sign-up attempts per IP per 15 minutes (raise for automated E2E runs).
+  const authLimiter = limiter(15, Number(process.env.AUTH_RATE_LIMIT ?? 20));
   const geoLimiter = limiter(1, 30);
 
   // ---- Auth -------------------------------------------------------------

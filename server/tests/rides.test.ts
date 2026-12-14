@@ -143,6 +143,16 @@ describe('searching rides', () => {
     expect(ids(tight)).toEqual([]);
   });
 
+  it('uses a 5 km default radius, so a ride in the opposite direction does not match', async () => {
+    const d = await signUp('driver');
+    const outbound = await offerRide(d.agent);
+    await offerRide(d.agent, { origin: PLACES.whitefield, destination: PLACES.koramangala });
+    const res = await request(app).get('/api/rides').query({
+      fromLat: PLACES.koramangala.lat, fromLng: PLACES.koramangala.lng, toLat: PLACES.whitefield.lat, toLng: PLACES.whitefield.lng,
+    });
+    expect(ids(res)).toEqual([outbound.id]);
+  });
+
   it('falls back to text matching on place names', async () => {
     const { rides } = await seed();
     const res = await request(app).get('/api/rides').query({ fromLabel: 'hsr', toLabel: 'electronic' });
@@ -218,5 +228,14 @@ describe('ride privacy', () => {
     const asConfirmed = (await confirmed.agent.get(`/api/rides/${ride.id}`)).body.ride;
     expect(asConfirmed.vehiclePlate).toBe('KA 01 AB 1234');
     expect(asConfirmed.driver.phone).toBe(driver.user.phone);
+  });
+});
+
+describe('validation messages', () => {
+  it('explains a missing price in plain words', async () => {
+    const { agent } = await signUp('driver');
+    const res = await agent.post('/api/rides').send(rideBody({ pricePerSeat: null }));
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.pricePerSeat).toBe('Enter a price per seat (0 for free)');
   });
 });
