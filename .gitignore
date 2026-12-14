@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# RideSpark
+build
+.env
+.env.*
+!.env.example
+e2e/artifacts
