@@ -10,7 +10,7 @@ import { PG_UNIQUE_VIOLATION, pgErrorCode, Sql } from '../lib/sql.ts';
 const BCRYPT_ROUNDS = Number(process.env.BCRYPT_ROUNDS ?? 12);
 // Compared against when the email doesn't exist, so a failed login takes the same
 // time whether or not the account exists (avoids leaking which emails are registered).
-const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 4);
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS);
 
 export async function registerUser(input: z.output<typeof registerSchema>): Promise<UserRow> {
   const hash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
