@@ -4,7 +4,7 @@ import type { Pool } from './db.ts';
 import { withTransaction } from './db.ts';
 
 // Commands are always run from the repository root, both from source and from dist-server.
-const MIGRATIONS_DIR = path.resolve('server/migrations');
+const MIGRATIONS_DIR = path.resolve('netlify/database/migrations');
 const LOCK_ID = 727274;
 
 /** Applies pending .sql files in filename order. All of them commit together, or none do. */

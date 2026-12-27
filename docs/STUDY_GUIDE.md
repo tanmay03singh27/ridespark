@@ -17,7 +17,7 @@ server uses it to refuse bad requests. `types.ts` describes what the server send
 - `routes/` is thin. Each handler checks who is asking, checks the input, calls a service and sends the answer.
 - `services/` holds the rules and the SQL.
 
-**Database** (`server/migrations/`). Plain SQL files. `lib/migrate.ts` applies the ones that have not run yet and
+**Database** (`netlify/database/migrations/`). Plain SQL files. `lib/migrate.ts` applies the ones that have not run yet and
 remembers them in a `schema_migrations` table.
 
 **Sessions** (`server/src/lib/session.ts`). After sign-in, the browser holds a signed token in a cookie that JavaScript
@@ -50,7 +50,7 @@ A passenger asks for 2 seats and the driver accepts.
 6. **Service.** [bookings.ts:47](../server/src/services/bookings.ts#L47) opens a transaction and locks the ride. It refuses
    the driver's own ride (403), a cancelled or departed ride (409) and more seats than are free (409).
 7. **Insert.** A row goes into `bookings` with status `pending`. If this passenger already has an open booking here, the
-   unique index at [001_init.sql:58](../server/migrations/001_init.sql#L58) rejects it, and the service turns that into a 409.
+   unique index at [001_init.sql:58](../netlify/database/migrations/001_init.sql#L58) rejects it, and the service turns that into a 409.
 8. **Notify.** A row for the driver goes into `notifications`. `COMMIT` saves both rows together.
 
 `seats_available` has not changed: a request holds nothing.
@@ -77,7 +77,7 @@ database `CHECK`. See [bookings.ts:83](../server/src/services/bookings.ts#L83).
 
 **2. Why three layers when one lock is enough?**
 Each covers a different mistake. If someone later forgets the lock, the conditional update still refuses. If someone forgets
-both, the `CHECK` at [001_init.sql:39](../server/migrations/001_init.sql#L39) refuses.
+both, the `CHECK` at [001_init.sql:39](../netlify/database/migrations/001_init.sql#L39) refuses.
 
 **3. What does `SELECT ... FOR UPDATE` do?**
 It reads a row and locks it until the transaction ends. Others who want the same lock wait, then see the newest version. See
@@ -96,7 +96,7 @@ Under the lock, a booking that is already cancelled is refused, so a second canc
 
 **7. How do you stop duplicate requests?**
 A partial unique index covers only pending and accepted rows. A passenger can ask again after a cancellation but never has two
-open requests. See [001_init.sql:58](../server/migrations/001_init.sql#L58).
+open requests. See [001_init.sql:58](../netlify/database/migrations/001_init.sql#L58).
 
 **8. Why not just check for an existing booking first?**
 Two identical requests could both check before either inserts. The index decides inside the database, where that gap does not exist.
@@ -141,7 +141,7 @@ See [search.ts:16](../server/src/services/search.ts#L16).
 
 **18. How does the distance search work?**
 A simple latitude range removes most rides cheaply and can use an index. The haversine formula then measures the rest exactly.
-See [search.ts](../server/src/services/search.ts) and [003_distance_function.sql](../server/migrations/003_distance_function.sql).
+See [search.ts](../server/src/services/search.ts) and [003_distance_function.sql](../netlify/database/migrations/003_distance_function.sql).
 
 **19. What happens when the map service is down?**
 The ride is saved with no distance, and the page says "Distance unknown". See [rides.ts:79](../server/src/services/rides.ts#L79).

@@ -6,7 +6,8 @@
   "scripts": {
     "setup": "node scripts/setup.mjs && npm run db:start && npm run db:migrate && npm run db:seed",
     "dev": "concurrently -k -n server,client -c green,yellow \"node --watch server/src/index.ts\" \"vite\"",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "build": "npm run build:client && tsc -p tsconfig.server.json",
+    "build:client": "vite build",
     "start": "node dist-server/server/src/index.js",
     "start:prod": "node dist-server/server/src/scripts/migrate.js && node dist-server/server/src/index.js",
     "typecheck": "tsc -b",
@@ -25,6 +26,7 @@
   "dependencies": {
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@fontsource/manrope": "^6.0.0",
+    "@netlify/database": "^2.0.6",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
@@ -43,6 +45,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@netlify/functions": "^7.1.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/bcrypt": "^6.0.0",

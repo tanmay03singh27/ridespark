@@ -115,7 +115,7 @@ erDiagram
 ```
 
 `search_events` has no link to a user on purpose. A partial unique index on `bookings` allows one pending or accepted
-booking per passenger per ride. Migrations are plain SQL files in `server/migrations`.
+booking per passenger per ride. Migrations are plain SQL files in `netlify/database/migrations`.
 
 ## Setup
 
@@ -163,28 +163,30 @@ npm run test:e2e                  # builds the client, then runs the browser tes
 
 ## Deployment
 
-One web service and one database. Free plans that fit: [Render](https://render.com) for the service and
-[Neon](https://neon.com) for PostgreSQL. (Render's own free database expires after 30 days.) Plans change, so check both
-pricing pages first.
+The app is set up for [Netlify](https://www.netlify.com): it serves the built client, runs the API as one function and
+provides the PostgreSQL database. `netlify.toml` holds the settings.
 
-1. **Database.** In Neon, create a project with PostgreSQL 16 and copy its connection string.
-2. **Code.** Push this repository to GitHub.
-3. **Service.** In Render choose New, then Blueprint, and select the repository. `render.yaml` sets up everything else.
-   Render asks for two values:
-   - `DATABASE_URL`: the Neon connection string.
-   - `GEO_USER_AGENT`: your app name and a contact, for example `ridespark/1.0 (you@example.com)`. OpenStreetMap's
-     policy requires a way to reach you, and this is sent to their servers.
-4. **Check.** Open `https://<your-service>.onrender.com/api/health`. It should answer `{"status":"ok"}`.
+1. In Netlify, choose **Add new project**, then **Import an existing project**, and select this repository.
+2. Add one environment variable, `JWT_SECRET`: at least 32 random characters. `.env.example` has a command that makes one.
+3. Deploy. Netlify creates the database and applies the files in `netlify/database/migrations`.
+4. Open `https://<your-site>.netlify.app/api/health`. It should answer `{"status":"ok"}`.
+5. Under **Functions**, open `reset-demo` and choose **Run now** to add the demo accounts. It then runs every night, so
+   there are always upcoming rides. Set `SEED_DEMO` to `no` before the first deploy if you do not want them.
 
-Migrations run on every start. Automatic deploys are off: use Manual Deploy in Render. A `Dockerfile` is included for
-other hosts; it needs `DATABASE_URL`, `JWT_SECRET` and `GEO_USER_AGENT`, plus `TRUST_PROXY=1` behind one proxy.
+The free plan has a monthly allowance, and the site pauses if it runs out. Each production deploy uses part of it, so
+merge changes in groups.
+
+**Other hosts.** The same code also runs as one ordinary Node server. `render.yaml` sets it up on Render, and there is a
+`Dockerfile`. Both need `DATABASE_URL` and `JWT_SECRET`, plus `TRUST_PROXY=1` behind one proxy. Set `GEO_USER_AGENT` to
+your app name and a contact if you run your own copy: OpenStreetMap's policy requires a way to reach you.
 
 ## Known limits
 
-- A free Render service sleeps after 15 minutes without traffic, and the next visit takes about a minute.
+- On Netlify's free plan the database sleeps when idle, so the first visit after a quiet spell is slower.
 - Nominatim, OSRM and the OpenStreetMap tiles are shared public services meant for light use. Growing traffic needs a
   paid or self-hosted alternative.
-- Rate limits and the map cache live in memory, so they reset on restart and assume a single server process.
+- Rate limits, the map cache and the one-request-a-second limit for maps live in memory. They reset on restart, and on
+  Netlify each running copy of the function keeps its own.
 - No email: addresses are not verified, and a forgotten password cannot be reset.
 - No payments, chat, ratings, identity checks or live tracking.
 - A driver cannot remove one confirmed passenger, only cancel the whole ride.

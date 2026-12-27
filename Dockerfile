@@ -12,7 +12,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
-COPY --from=build /app/server/migrations ./server/migrations
+COPY --from=build /app/netlify/database/migrations ./netlify/database/migrations
 USER node
 EXPOSE 4000
 # Applies pending migrations, then starts the server.

@@ -49,7 +49,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     geo: {
       nominatimUrl: env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org',
       osrmUrl: env.OSRM_URL || 'https://router.project-osrm.org',
-      userAgent: env.GEO_USER_AGENT || 'carpool-app/1.0',
+      userAgent: env.GEO_USER_AGENT || 'ridespark/1.0 (+https://github.com/tanmay03singh27/ridespark)',
       minIntervalMs: 1000,
       timeoutMs: 6000,
     },
