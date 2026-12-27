@@ -49,6 +49,8 @@ export function createTestApp(): TestContext {
   beforeAll(async () => {
     const admin = createPool(ADMIN_URL);
     await admin.query(`CREATE DATABASE ${name} TEMPLATE ${TEMPLATE}`);
+    // These databases are thrown away, so commits need not wait for the disk.
+    await admin.query(`ALTER DATABASE ${name} SET synchronous_commit = off`);
     await admin.end();
     context.pool = createPool(databaseUrl(name));
     context.appWith = (overrides) => createApp({ pool: context.pool, geo, config: { ...config, ...overrides } });

@@ -1,11 +1,16 @@
 import { Router } from 'express';
-import { idSchema, rideSchema } from '../../../shared/schemas.ts';
+import { idSchema, rideSchema, searchSchema } from '../../../shared/schemas.ts';
 import type { Deps } from '../app.ts';
 import { currentUser } from '../lib/session.ts';
 import * as rides from '../services/rides.ts';
+import { searchRides } from '../services/search.ts';
 
 export function rideRoutes({ pool, geo }: Deps) {
   const router = Router();
+
+  router.get('/search', async (req, res) => {
+    res.json(await searchRides(pool, searchSchema.parse(req.query)));
+  });
 
   router.get('/mine', async (req, res) => {
     res.json(await rides.listMyRides(pool, currentUser(req).id));
