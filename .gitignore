@@ -30,6 +30,7 @@ dist-server
 .env.*
 !.env.example
 test-results
+.vitest
 playwright-report
 coverage
 *.tsbuildinfo
