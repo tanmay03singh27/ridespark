@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
-import { blockTiles, uniqueEmail } from './helpers.ts';
+import { blockTiles, uniqueEmail, watchPolicy } from './helpers.ts';
 
 const TAMBARAM = { label: 'Tambaram, Chennai, Tamil Nadu, India', lat: 12.9249, lng: 80.1 };
 const GUINDY = { label: 'Guindy, Chennai, Tamil Nadu, India', lat: 13.0067, lng: 80.2206 };
@@ -64,6 +64,7 @@ for (const [width, height] of [
       const { first, second } = await prepare(driver.request, passenger.request);
       const page = await { visitor, driver, passenger }[who].newPage();
       await blockTiles(page);
+      const blocked = watchPolicy(page);
       const paths = {
         visitor: ['/', '/signup?role=driver', '/signin', '/rides', `/rides/${second}`, '/nowhere'],
         driver: [
@@ -78,6 +79,7 @@ for (const [width, height] of [
         passenger: [`/rides/${first}`, '/my/bookings', '/dashboard/passenger', '/insights', '/notifications'],
       }[who];
       for (const [i, path] of paths.entries()) await checkScreen(page, path, `${width}-${who}-${i}`);
+      expect(blocked).toEqual([]);
       await Promise.all(contexts.map((c) => c.close()));
     });
   }
