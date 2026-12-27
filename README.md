@@ -196,13 +196,14 @@ other hosts; it needs `DATABASE_URL`, `JWT_SECRET` and `GEO_USER_AGENT`, plus `T
 
 ## How this was built
 
-RideSpark was built with [Claude Code](https://claude.com/claude-code), working from my specification.
+RideSpark was built with [Claude Code](https://claude.com/claude-code).
 
-- **Mine:** the original launch-planning prototype, now the lab: community ranking, seed-user picker, network graph,
-  growth projection, activation plan, and the colours and font used across the whole app. For the platform, I set the
-  product idea, technology choices, database design, booking rules and required tests.
-- **Claude Code:** the platform's implementation: server, migrations, client, tests, deployment files and documentation.
-  In the lab it changed only the shell (URLs, the synthetic data banner, an accessible menu). The algorithm files are
-  unchanged, and a test pins their results.
+- **Mine:** the original launch-planning prototype, now the lab (community ranking, seed-user picker, network graph,
+  growth projection, activation plan, and the colours and font used across the whole app), the product idea, and
+  directing and testing the build.
+- **Claude:** the platform's specification (technology choices, database design, booking rules, required tests) and its
+  implementation: server, migrations, client, tests, deployment files and documentation. In the lab it changed only the
+  shell (URLs, the synthetic data banner, an accessible menu). The algorithm files are unchanged, and a test pins their
+  results.
 
 Commits written with Claude Code carry a co-author line.

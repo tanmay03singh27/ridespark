@@ -1,6 +1,7 @@
 import type { SearchQuery } from '../../../shared/schemas.ts';
 import type { SearchResult } from '../../../shared/types.ts';
 import type { Db } from '../lib/db.ts';
+import { dayRange } from '../lib/time.ts';
 import { RIDE_COLUMNS, toRideSummary } from './rides.ts';
 
 // Fixed strings chosen by a validated key, never built from user input.
@@ -31,10 +32,9 @@ export async function searchRides(db: Db, q: SearchQuery): Promise<SearchResult>
   if (q.destLat !== undefined && q.destLng !== undefined) near('dest', q.destLat, q.destLng, q.destRadiusKm);
 
   if (q.date !== undefined) {
-    const day = `${param(q.date)}::date`;
-    const tz = param(q.tz);
-    where.push(`r.departure_time >= (${day}::timestamp AT TIME ZONE ${tz})`);
-    where.push(`r.departure_time < ((${day} + 1)::timestamp AT TIME ZONE ${tz})`);
+    const { start, end } = dayRange(q.date, q.tz);
+    where.push(`r.departure_time >= ${param(start)}`);
+    where.push(`r.departure_time < ${param(end)}`);
   }
   if (q.maxPrice !== undefined) where.push(`r.price <= ${param(q.maxPrice)}`);
 

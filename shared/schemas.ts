@@ -106,7 +106,7 @@ export const bookingSchema = z.object({
 const timeZone = z
   .string()
   .max(64)
-  // Offsets such as +05:30 are refused: PostgreSQL reads their sign the other way round.
+  // Names only, which is what browsers report. An offset such as +05:30 cannot follow clock changes.
   .regex(/^[A-Za-z]/, 'Unknown time zone')
   .refine((tz) => {
     try {

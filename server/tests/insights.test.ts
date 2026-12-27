@@ -48,7 +48,12 @@ it('is computed from real rides and searches', async () => {
 it('works in every time zone a browser can report', async () => {
   const names = Intl.supportedValuesOf('timeZone');
   expect(names.length).toBeGreaterThan(300);
-  // PostgreSQL raises an error for any name it does not know.
-  const { rowCount } = await t.pool.query('SELECT now() AT TIME ZONE tz FROM unnest($1::text[]) AS tz', [names]);
-  expect(rowCount).toBe(names.length);
-});
+  const { agent } = await signUp(t, 'passenger');
+  const failed: string[] = [];
+  for (const tz of names) {
+    const insights = await agent.get('/api/insights').query({ tz });
+    const search = await agent.get('/api/rides/search').query({ date: '2030-06-01', tz });
+    if (insights.status !== 200 || search.status !== 200) failed.push(tz);
+  }
+  expect(failed).toEqual([]);
+}, 60_000);
