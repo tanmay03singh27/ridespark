@@ -78,9 +78,9 @@ function App() {
       </div>
 
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-30 md:hidden" onClick={() => setMobileNavOpen(false)}>
-          <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} />
-          <div className="relative h-full w-64" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-30 md:hidden">
+          <button aria-label="Close menu" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 w-full" style={{ background: 'rgba(0,0,0,0.5)' }} />
+          <div className="relative h-full w-64">
             <Sidebar active={page} onNavigate={handleNavigate} />
           </div>
         </div>
