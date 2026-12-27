@@ -107,6 +107,10 @@ erDiagram
     text body
     timestamptz read_at
   }
+  app_secrets {
+    text name PK
+    text value "session signing key"
+  }
   search_events {
     bigint id PK
     numeric coordinates "rounded to 2 decimals"
@@ -167,10 +171,11 @@ The app is set up for [Netlify](https://www.netlify.com): it serves the built cl
 provides the PostgreSQL database. `netlify.toml` holds the settings.
 
 1. In Netlify, choose **Add new project**, then **Import an existing project**, and select this repository.
-2. Add one environment variable, `JWT_SECRET`: at least 32 random characters. `.env.example` has a command that makes one.
-3. Deploy. Netlify creates the database and applies the files in `netlify/database/migrations`.
-4. Open `https://<your-site>.netlify.app/api/health`. It should answer `{"status":"ok"}`.
-5. Under **Functions**, open `reset-demo` and choose **Run now** to add the demo accounts. It then runs every night, so
+2. Deploy. There is nothing to fill in: Netlify creates the database and applies the files in
+   `netlify/database/migrations`, and the server makes its own key for signing sessions. (Set `JWT_SECRET` to choose it
+   yourself.)
+3. Open `https://<your-site>.netlify.app/api/health`. It should answer `{"status":"ok"}`.
+4. Under **Functions**, open `reset-demo` and choose **Run now** to add the demo accounts. It then runs every night, so
    there are always upcoming rides. Set `SEED_DEMO` to `no` before the first deploy if you do not want them.
 
 The free plan has a monthly allowance, and the site pauses if it runs out. Each production deploy uses part of it, so

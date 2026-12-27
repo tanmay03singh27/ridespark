@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SearchResult } from '../../shared/types.ts';
 import { netlifySetup, toFetchHandler } from '../src/lib/netlify.ts';
 import { DEMO_PASSWORD, resetDemo } from '../src/services/demo.ts';
+import { databaseUrl } from './database.ts';
 import { createTestApp, registration } from './helpers.ts';
 
 const t = createTestApp();
@@ -47,12 +48,20 @@ describe('running inside a Netlify Function', () => {
     expect((await attempt('198.51.100.3', '203.0.113.8')).status).toBe(401);
   });
 
-  it('uses the database Netlify provides, and needs a JWT_SECRET', async () => {
-    const env = { NETLIFY_DB_URL: 'postgres://netlify.example/db', JWT_SECRET: 'x'.repeat(32) };
-    const { config, pool } = netlifySetup(env);
-    await pool.end();
-    expect(config).toMatchObject({ databaseUrl: env.NETLIFY_DB_URL, isProduction: true, trustProxy: 1 });
-    expect(() => netlifySetup({ ...env, JWT_SECRET: '' })).toThrow('JWT_SECRET');
+  it('uses the database Netlify provides, and makes one signing key that every copy shares', async () => {
+    const { rows } = await t.pool.query<{ name: string }>('SELECT current_database() AS name');
+    const NETLIFY_DB_URL = databaseUrl(rows[0].name);
+    const copies = await Promise.all([1, 2, 3].map(() => netlifySetup({ NETLIFY_DB_URL })));
+    await Promise.all(copies.map(({ pool }) => pool.end()));
+    expect(copies[0].config).toMatchObject({ databaseUrl: NETLIFY_DB_URL, isProduction: true, trustProxy: 1 });
+    const keys = new Set(copies.map(({ config }) => config.jwtSecret));
+    expect(keys.size).toBe(1);
+    expect([...keys][0].length).toBeGreaterThanOrEqual(32);
+
+    const chosen = await netlifySetup({ NETLIFY_DB_URL, JWT_SECRET: 'x'.repeat(40) });
+    await chosen.pool.end();
+    expect(chosen.config.jwtSecret).toBe('x'.repeat(40));
+    await expect(netlifySetup({})).rejects.toThrow('DATABASE_URL');
   });
 });
 

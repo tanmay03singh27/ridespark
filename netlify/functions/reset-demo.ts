@@ -6,7 +6,7 @@ import { createGeo } from '../../server/src/services/geo.ts';
 /** Every night: replaces the demo accounts, so visitors always find upcoming rides and a clean start. */
 export default async () => {
   if (process.env.SEED_DEMO === 'no') return;
-  const { config: settings, pool } = netlifySetup();
+  const { config: settings, pool } = await netlifySetup();
   try {
     await resetDemo(pool, createGeo(settings.geo), settings.bcryptCost);
     console.log('Demo accounts reset.');
