@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Insights } from '../../shared/types';
-import { Async, EmptyState, Page } from '../components/ui';
-import { StatTile } from '../lab/components/Common';
+import { Async, EmptyState, Page, Stat } from '../components/ui';
 import { plural, timeZone } from '../lib/format';
 import { useApi } from '../lib/useApi';
 
@@ -30,9 +29,9 @@ function Report({ data }: { data: Insights }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatTile label="Rides posted" value={data.totals.rides} accent="var(--growth)" />
-        <StatTile label="Searches for a place" value={data.totals.searches} />
-        <StatTile label="Searches with no ride" value={data.totals.searchesWithNoRide} accent="var(--warn-text)" />
+        <Stat label="Rides posted" value={data.totals.rides} color="var(--growth)" />
+        <Stat label="Searches for a place" value={data.totals.searches} />
+        <Stat label="Searches with no ride" value={data.totals.searchesWithNoRide} color="var(--warn-text)" />
       </div>
 
       <Card title="Departures by hour" note="When rides leave, in your time zone.">

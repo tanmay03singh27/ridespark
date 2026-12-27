@@ -16,7 +16,7 @@ export function MyBookings() {
             <ul className="space-y-4">
               {list.map((booking) => (
                 <li key={booking.id}>
-                  <BookingCard booking={booking} reload={bookings.reload} />
+                  <BookingCard heading="h2" booking={booking} reload={bookings.reload} />
                 </li>
               ))}
             </ul>
@@ -31,7 +31,7 @@ export function MyBookings() {
   );
 }
 
-export function BookingCard({ booking, reload }: { booking: MyBooking; reload: () => void }) {
+export function BookingCard({ booking, heading, reload }: { booking: MyBooking; heading?: 'h2' | 'h3'; reload: () => void }) {
   const active = booking.status === 'pending' || booking.status === 'accepted';
   const upcoming = isUpcoming(booking.ride);
   const badge = (
@@ -41,7 +41,7 @@ export function BookingCard({ booking, reload }: { booking: MyBooking; reload: (
     </span>
   );
   return (
-    <RideCard ride={booking.ride} badge={badge}>
+    <RideCard heading={heading} ride={booking.ride} badge={badge}>
       <div className="space-y-4">
         {booking.driverContact && <ContactCard contact={booking.driverContact} />}
         {active && upcoming && (

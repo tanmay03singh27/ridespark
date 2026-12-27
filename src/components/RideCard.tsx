@@ -20,17 +20,28 @@ export function RideFacts({ ride }: { ride: RideSummary }) {
   );
 }
 
-export function RideCard({ ride, badge, children }: { ride: RideSummary; badge?: ReactNode; children?: ReactNode }) {
+export function RideCard({
+  ride,
+  heading: Heading = 'h3',
+  badge,
+  children,
+}: {
+  ride: RideSummary;
+  /** Use h2 where no section heading sits between the card and the page title. */
+  heading?: 'h2' | 'h3';
+  badge?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <article className="panel p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
-        <h3 className="text-[18px] font-extrabold tracking-[-.02em] leading-snug min-w-0">
+        <Heading className="text-[18px] font-extrabold tracking-[-.02em] leading-snug min-w-0">
           <Link to={`/rides/${ride.id}`} className="focus-ring rounded hover:underline [overflow-wrap:anywhere]">
             {shortPlace(ride.origin.label)}
             <ArrowRight size={16} className="inline mx-1.5" aria-label="to" />
             {shortPlace(ride.destination.label)}
           </Link>
-        </h3>
+        </Heading>
         <div className="text-right shrink-0">
           <div className="font-mono-data text-[18px] font-bold">{formatPrice(ride.price)}</div>
           {ride.price > 0 && <div className="muted text-[12px]">per seat</div>}

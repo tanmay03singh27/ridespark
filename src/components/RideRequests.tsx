@@ -42,7 +42,7 @@ export function RideRequests({ rideId, open, onChange }: { rideId: string; open:
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[15px] font-bold">{r.passenger.name}</span>
                       <span className="muted text-[13.5px]">{plural(r.seats, 'seat')}</span>
-                      <StatusBadge status={r.status} />
+                      <StatusBadge status={r.status} forDriver />
                     </div>
                     {r.message && <p className="text-[14px] mt-1 [overflow-wrap:anywhere]">“{r.message}”</p>}
                     {r.passenger.phone && (

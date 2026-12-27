@@ -104,8 +104,8 @@ export function FindRides() {
           <PlacePicker label="To" value={form.dest} onChange={(dest) => set({ dest })} />
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5">
-          {radius('Within, of start', 'originRadiusKm')}
-          {radius('Within, of end', 'destRadiusKm')}
+          {radius('Distance from start', 'originRadiusKm')}
+          {radius('Distance from end', 'destRadiusKm')}
           <Field label="Date" type="date" min={toDateInput(new Date())} value={form.date} onChange={(e) => set({ date: e.target.value })} />
           <Field
             label="Max price (₹)"
@@ -162,7 +162,7 @@ export function FindRides() {
               <ul className="space-y-4">
                 {data.rides.map((ride) => (
                   <li key={ride.id}>
-                    <RideCard ride={ride} badge={ride.driver.id === user?.id && <span className="badge badge-neutral">Your ride</span>} />
+                    <RideCard heading="h2" ride={ride} badge={ride.driver.id === user?.id && <span className="badge badge-neutral">Your ride</span>} />
                   </li>
                 ))}
               </ul>

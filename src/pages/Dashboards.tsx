@@ -1,8 +1,7 @@
 import { NavLink } from 'react-router';
 import type { DriverDashboard as DriverData, PassengerDashboard as PassengerData } from '../../shared/types';
 import { RideCard, SeatMeter } from '../components/RideCard';
-import { Async, ButtonLink, EmptyState, Page } from '../components/ui';
-import { StatTile } from '../lab/components/Common';
+import { Async, ButtonLink, EmptyState, Page, Stat } from '../components/ui';
 import { formatMoney, plural } from '../lib/format';
 import { useSession } from '../lib/session';
 import { useApi } from '../lib/useApi';
@@ -36,10 +35,10 @@ export function DriverDashboard() {
         {(d) => (
           <>
             <div className={TILES}>
-              <StatTile label="Upcoming rides" value={d.upcomingRides} accent="var(--growth)" />
-              <StatTile label="Seats confirmed" value={`${d.seatsConfirmed} of ${d.seatsOffered}`} sub="on upcoming rides" />
-              <StatTile label="Requests waiting" value={d.pendingRequests} accent="var(--warn-text)" />
-              <StatTile label="Agreed with passengers" value={formatMoney(d.agreedTotal)} sub="all confirmed seats, past and upcoming" />
+              <Stat label="Upcoming rides" value={d.upcomingRides} color="var(--growth)" />
+              <Stat label="Seats confirmed" value={`${d.seatsConfirmed} of ${d.seatsOffered}`} sub="on upcoming rides" />
+              <Stat label="Requests waiting" value={d.pendingRequests} color="var(--warn-text)" />
+              <Stat label="Agreed with passengers" value={formatMoney(d.agreedTotal)} sub="all confirmed seats, past and upcoming" />
             </div>
             <h2 className="section-heading mb-4">Next rides</h2>
             {d.nextRides.length ? (
@@ -75,9 +74,9 @@ export function PassengerDashboard() {
         {(d) => (
           <>
             <div className={TILES}>
-              <StatTile label="Confirmed trips ahead" value={d.upcomingTrips} accent="var(--growth)" />
-              <StatTile label="Requests waiting" value={d.pendingRequests} accent="var(--warn-text)" />
-              <StatTile
+              <Stat label="Confirmed trips ahead" value={d.upcomingTrips} color="var(--growth)" />
+              <Stat label="Requests waiting" value={d.pendingRequests} color="var(--warn-text)" />
+              <Stat
                 label="Trips completed"
                 value={d.completedTrips}
                 sub={
@@ -86,7 +85,7 @@ export function PassengerDashboard() {
                     : undefined
                 }
               />
-              <StatTile label="Agreed with drivers" value={formatMoney(d.agreedTotal)} sub="all confirmed seats, past and upcoming" />
+              <Stat label="Agreed with drivers" value={formatMoney(d.agreedTotal)} sub="all confirmed seats, past and upcoming" />
             </div>
             <h2 className="section-heading mb-4">Next trips</h2>
             {d.nextTrips.length ? (

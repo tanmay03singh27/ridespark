@@ -39,10 +39,11 @@ export default function RouteMap({ origin, destination }: { origin: Place; desti
           maxZoom={19}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
+        {/* The keys matter: Leaflet would otherwise keep the dashes when the line turns into a road. */}
         {route.data ? (
-          <Polyline positions={route.data.path} pathOptions={{ color: '#197552', weight: 5 }} />
+          <Polyline key="road" positions={route.data.path} pathOptions={{ color: '#197552', weight: 5 }} />
         ) : (
-          <Polyline positions={ends} pathOptions={{ color: '#607169', weight: 3, dashArray: '6 8' }} />
+          <Polyline key="straight" positions={ends} pathOptions={{ color: '#607169', weight: 3, dashArray: '6 8' }} />
         )}
         <Marker position={ends[0]} icon={START} alt={`Start: ${shortPlace(origin.label)}`} />
         <Marker position={ends[1]} icon={END} alt={`Destination: ${shortPlace(destination.label)}`} />

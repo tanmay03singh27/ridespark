@@ -43,8 +43,8 @@ export function createApp(deps: Deps) {
         directives: {
           defaultSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'https://tile.openstreetmap.org'],
-          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'"],
           // Local runs use plain http; upgrading would break them.
           upgradeInsecureRequests: config.isProduction ? [] : null,
         },

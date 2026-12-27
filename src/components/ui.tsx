@@ -12,7 +12,7 @@ const VARIANTS = {
 type Variant = keyof typeof VARIANTS;
 
 const buttonClass = (variant: Variant) =>
-  `focus-ring ${VARIANTS[variant]} inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-full text-[14px] font-bold disabled:opacity-60 disabled:cursor-not-allowed`;
+  `focus-ring ${VARIANTS[variant]} inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-full button-text disabled:opacity-60 disabled:cursor-not-allowed`;
 
 export function Button({
   variant = 'primary',
@@ -163,6 +163,19 @@ export function Page({
   );
 }
 
+/** The lab's StatTile with darker labels: small grey text there is below the readable contrast level. */
+export function Stat({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
+  return (
+    <div className="rounded-2xl border px-4 py-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+      <div className="muted text-[12.5px] font-semibold">{label}</div>
+      <div className="font-mono-data text-[24px] font-bold mt-1" style={{ color }}>
+        {value}
+      </div>
+      {sub && <div className="muted text-[12px] mt-0.5">{sub}</div>}
+    </div>
+  );
+}
+
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
     <div role="status" className="muted flex items-center justify-center gap-3 py-16 text-[14px] font-semibold">
@@ -216,8 +229,9 @@ const STATUS: Record<BookingStatus, { label: string; className: string }> = {
   cancelled: { label: 'Cancelled', className: 'badge-neutral' },
 };
 
-export function StatusBadge({ status }: { status: BookingStatus }) {
-  return <span className={`badge ${STATUS[status].className}`}>{STATUS[status].label}</span>;
+export function StatusBadge({ status, forDriver = false }: { status: BookingStatus; forDriver?: boolean }) {
+  const label = forDriver && status === 'pending' ? 'Waiting for you' : STATUS[status].label;
+  return <span className={`badge ${STATUS[status].className}`}>{label}</span>;
 }
 
 /** A button that asks first. The native dialog handles focus trapping and the Escape key. */

@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
 @import "tailwindcss";
 
 :root {
@@ -72,6 +79,8 @@ button { cursor: pointer; }
 .error-text { color: var(--danger-text); }
 .error-box { color: var(--danger-text); background: var(--danger-soft); }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; }
+/* Needed because the "button { font: inherit }" rule above outranks Tailwind's text classes. */
+.button-text { font-size: 14px; font-weight: 700; }
 .danger-button { background: var(--danger-text); color: #fff; }
 .input {
   width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
