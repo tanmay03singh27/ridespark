@@ -1,11 +1,22 @@
 import type { Insights } from '../../../shared/types.ts';
 import type { Db } from '../lib/db.ts';
+import { zoneOffset } from '../lib/time.ts';
 
 const TOP = 8;
 
+/** Adds up departures by the hour on the clock in the viewer's time zone. */
+function countByHour(slots: { slot: Date; rides: number }[], tz: string): Insights['departuresByHour'] {
+  const offsetAt = zoneOffset(tz);
+  const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, rides: 0 }));
+  for (const { slot, rides } of slots) {
+    hours[new Date(slot.getTime() + offsetAt(slot)).getUTCHours()].rides += rides;
+  }
+  return hours;
+}
+
 /** Totals across the whole platform. Cancelled rides are left out. No query touches a user's identity. */
 export async function getInsights(db: Db, tz: string): Promise<Insights> {
-  const [totals, routes, unmet, hours] = await Promise.all([
+  const [totals, routes, unmet, departures] = await Promise.all([
     db.query<Insights['totals']>(
       `SELECT (SELECT count(*)::int FROM rides WHERE status = 'active') AS rides,
               count(*)::int AS searches,
@@ -28,18 +39,16 @@ export async function getInsights(db: Db, tz: string): Promise<Insights> {
        GROUP BY origin_lat, origin_lng, dest_lat, dest_lng
        ORDER BY searches DESC, max(created_at) DESC LIMIT ${TOP}`,
     ),
-    db.query<Insights['departuresByHour'][number]>(
-      `SELECT hour, count(r.id)::int AS rides
-       FROM generate_series(0, 23) AS hour
-       LEFT JOIN rides r ON r.status = 'active' AND extract(hour FROM r.departure_time AT TIME ZONE $1) = hour
-       GROUP BY hour ORDER BY hour`,
-      [tz],
+    // Quarter hours, because some time zones are 30 or 45 minutes off the hour.
+    db.query<{ slot: Date; rides: number }>(
+      `SELECT date_bin('15 minutes', departure_time, 'epoch') AS slot, count(*)::int AS rides
+       FROM rides WHERE status = 'active' GROUP BY slot`,
     ),
   ]);
   return {
     totals: totals.rows[0],
     busiestRoutes: routes.rows,
     unmetSearches: unmet.rows,
-    departuresByHour: hours.rows,
+    departuresByHour: countByHour(departures.rows, tz),
   };
 }
