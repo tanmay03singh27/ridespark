@@ -4,4 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // One origin in development too, so the session cookie behaves as it does in production.
+  server: { proxy: { '/api': 'http://localhost:4000' } },
 })

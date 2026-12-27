@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist-server",
+    "rootDir": ".",
+    "rewriteRelativeImportExtensions": true,
+    "incremental": false,
+    "tsBuildInfoFile": null
+  },
+  "include": ["server/src", "shared"]
+}
