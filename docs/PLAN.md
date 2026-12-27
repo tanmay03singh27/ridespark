@@ -18,7 +18,7 @@ seats and get confirmed. The original dashboard lives on under `/lab`, labelled 
 | `src/lab/` | The original dashboard, moved as is (algorithms are not edited) |
 | `shared/` | zod schemas and response types used by client and server |
 | `server/src/` | Express app: `routes/` (HTTP), `services/` (SQL and rules), `lib/`, `scripts/` |
-| `server/migrations/` | Plain SQL, applied in filename order |
+| `netlify/database/migrations/` | Plain SQL, applied in filename order |
 | `server/tests/` | Vitest + Supertest on a real PostgreSQL 16 database |
 | `e2e/` | Playwright |
 

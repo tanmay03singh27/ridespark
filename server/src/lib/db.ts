@@ -5,12 +5,13 @@ export type Client = pg.PoolClient;
 /** Anything that can run a query: the pool, or a client inside a transaction. */
 export type Db = Pick<pg.Pool, 'query'>;
 
-export function createPool(connectionString: string): Pool {
+export function createPool(connectionString: string, overrides: pg.PoolConfig = {}): Pool {
   const pool = new pg.Pool({
     connectionString,
     max: 10,
     connectionTimeoutMillis: 10_000,
     statement_timeout: 15_000,
+    ...overrides,
   });
   // Without a listener, a dropped idle connection would crash the process.
   pool.on('error', (error) => console.error('Idle database connection failed:', error.message));
