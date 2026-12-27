@@ -10,6 +10,7 @@ import { loadUser } from './lib/session.ts';
 import { authRoutes, profileRoutes } from './routes/auth.ts';
 import { bookingRoutes, rideBookingRoutes } from './routes/bookings.ts';
 import { notificationRoutes } from './routes/notifications.ts';
+import { dashboardRoutes, geoRoutes, insightsRoutes } from './routes/overview.ts';
 import { rideRoutes } from './routes/rides.ts';
 import type { Geo } from './services/geo.ts';
 
@@ -70,6 +71,9 @@ export function createApp(deps: Deps) {
   api.use('/rides', rideRoutes(deps));
   api.use('/bookings', bookingRoutes(deps));
   api.use('/notifications', notificationRoutes(deps));
+  api.use('/dashboards', dashboardRoutes(deps));
+  api.use('/insights', insightsRoutes(deps));
+  api.use('/geo', geoRoutes(deps, limiter(config.limits.geo, 5 * MINUTE)));
   api.use(apiNotFound);
   app.use('/api', api);
 
