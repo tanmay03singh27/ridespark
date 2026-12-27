@@ -8,10 +8,13 @@ import type { Pool } from './lib/db.ts';
 import { apiNotFound, errorHandler } from './lib/errors.ts';
 import { loadUser } from './lib/session.ts';
 import { authRoutes, profileRoutes } from './routes/auth.ts';
+import { rideRoutes } from './routes/rides.ts';
+import type { Geo } from './services/geo.ts';
 
 export interface Deps {
   pool: Pool;
   config: Config;
+  geo: Geo;
 }
 
 function limiter(limit: number, windowMs: number) {
@@ -61,6 +64,7 @@ export function createApp(deps: Deps) {
   api.use(express.json({ limit: '20kb' }), cookieParser(), loadUser(pool, config));
   api.use('/auth', authRoutes(deps, limiter(config.limits.auth, 15 * MINUTE)));
   api.use('/profile', profileRoutes(deps));
+  api.use('/rides', rideRoutes(deps));
   api.use(apiNotFound);
   app.use('/api', api);
 
