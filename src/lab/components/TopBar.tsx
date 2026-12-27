@@ -35,7 +35,7 @@ export function TopBar({
           style={{ background: 'var(--growth-soft)', color: 'var(--growth)' }}
         >
           <FlaskConical size={12} />
-          Synthetic Data
+          Synthetic demo data
         </div>
         <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full text-[11px] font-semibold" style={{ background: 'var(--growth-soft)', color: 'var(--growth)' }}><CheckCircle2 size={12} /> Online</div>
 
