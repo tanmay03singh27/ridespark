@@ -14,7 +14,7 @@
     "pretest": "node scripts/db.mjs pretest",
     "test": "vitest run",
     "pretest:e2e": "node scripts/db.mjs pretest",
-    "test:e2e": "playwright test",
+    "test:e2e": "vite build && playwright test",
     "check": "concurrently -g npm:typecheck npm:lint npm:test npm:build",
     "db:start": "node scripts/db.mjs start",
     "db:stop": "node scripts/db.mjs stop",
