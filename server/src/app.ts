@@ -8,6 +8,7 @@ import type { Pool } from './lib/db.ts';
 import { apiNotFound, errorHandler } from './lib/errors.ts';
 import { loadUser } from './lib/session.ts';
 import { authRoutes, profileRoutes } from './routes/auth.ts';
+import { bookingRoutes, rideBookingRoutes } from './routes/bookings.ts';
 import { rideRoutes } from './routes/rides.ts';
 import type { Geo } from './services/geo.ts';
 
@@ -64,7 +65,9 @@ export function createApp(deps: Deps) {
   api.use(express.json({ limit: '20kb' }), cookieParser(), loadUser(pool, config));
   api.use('/auth', authRoutes(deps, limiter(config.limits.auth, 15 * MINUTE)));
   api.use('/profile', profileRoutes(deps));
+  api.use('/rides/:rideId/bookings', rideBookingRoutes(deps));
   api.use('/rides', rideRoutes(deps));
+  api.use('/bookings', bookingRoutes(deps));
   api.use(apiNotFound);
   app.use('/api', api);
 

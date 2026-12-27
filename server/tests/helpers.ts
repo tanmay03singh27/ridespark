@@ -119,3 +119,14 @@ export async function offerRide(driver: Agent, overrides: Record<string, unknown
 export async function makeDeparted(context: TestContext, rideId: string) {
   await context.pool.query("UPDATE rides SET departure_time = now() - interval '1 hour' WHERE id = $1", [rideId]);
 }
+
+/** Requests seats and returns the new booking's id. */
+export async function requestSeats(passenger: Agent, rideId: string, seats = 1): Promise<string> {
+  const response = await passenger.post(`/api/rides/${rideId}/bookings`).send({ seats }).expect(201);
+  return response.body.id;
+}
+
+export async function seatsAvailable(context: TestContext, rideId: string): Promise<number> {
+  const { rows } = await context.pool.query('SELECT seats_available FROM rides WHERE id = $1', [rideId]);
+  return rows[0].seats_available;
+}
