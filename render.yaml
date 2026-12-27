@@ -1,0 +1,25 @@
+# Render blueprint: one free web service that serves the API and the client.
+# The database is created separately (see "Deployment" in README.md).
+services:
+  - type: web
+    name: ridespark
+    runtime: node
+    plan: free
+    # Build tools are dev dependencies, which npm skips when NODE_ENV is production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GEO_USER_AGENT
+        sync: false

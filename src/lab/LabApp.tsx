@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Sidebar, type PageKey } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { CommunityRadar } from './pages/CommunityRadar';
@@ -14,7 +15,7 @@ import { communities as allCommunities, routes as allRoutes, users as allUsers }
 import { usersForCommunity, routesForCommunity, communityRank } from './algorithms/scoring';
 import { findBestSeedGroup } from './algorithms/seedOptimizer';
 import type { SeedGroupResult, SimulationResult } from './types';
-import { Menu } from 'lucide-react';
+import { ArrowLeft, FlaskConical, Menu } from 'lucide-react';
 
 const PAGE_TITLES: Record<PageKey, string> = {
   dashboard: 'Overview',
@@ -28,9 +29,14 @@ const PAGE_TITLES: Record<PageKey, string> = {
   integration: 'FellaRide Integration',
 };
 
-function App() {
+const isPage = (value: string): value is PageKey => Object.hasOwn(PAGE_TITLES, value);
+
+function LabApp() {
   const communities = useMemo(() => communityRank(allCommunities), []);
-  const [page, setPage] = useState<PageKey>('dashboard');
+  const navigate = useNavigate();
+  const requested = useParams().page ?? 'dashboard';
+  const page: PageKey = isPage(requested) ? requested : 'dashboard';
+  const setPage = (p: PageKey) => void navigate(`/lab/${p}`);
   const defaultCommunity = communities.find((community) => community.name === 'Campus Alpha') ?? communities[0];
   const defaultRoutes = defaultCommunity ? routesForCommunity(allRoutes, defaultCommunity.id) : [];
   const defaultUsers = defaultCommunity ? usersForCommunity(allUsers, defaultCommunity.id) : [];
@@ -43,6 +49,12 @@ function App() {
   const communityRoutes = useMemo(() => selectedCommunityId ? routesForCommunity(allRoutes, selectedCommunityId) : [], [selectedCommunityId]);
   const communityUsers = useMemo(() => selectedCommunityId ? usersForCommunity(allUsers, selectedCommunityId) : [], [selectedCommunityId]);
   const priorityRoutes = communityRoutes.slice(0, 3);
+
+  useEffect(() => {
+    document.title = `Lab: ${PAGE_TITLES[page]} | RideSpark`;
+  }, [page]);
+
+  if (!isPage(requested)) return <Navigate to="/lab" replace />;
 
   function handleSelectCommunity(id: string) {
     setSelectedCommunityId(id);
@@ -72,15 +84,20 @@ function App() {
   }
 
   return (
-    <div className="flex h-screen" style={{ background: 'var(--bg)' }}>
+    <div className="flex flex-col h-dvh" style={{ background: 'var(--bg)' }}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 md:px-6 py-2.5 text-[13px] font-bold shrink-0" style={{ background: 'var(--spark-soft)', color: 'var(--warn-text)' }}>
+        <span className="flex items-center gap-2"><FlaskConical size={15} aria-hidden /> Synthetic demo data. Nothing in the lab comes from real rides or people.</span>
+        <Link to="/" className="focus-ring rounded inline-flex items-center gap-1.5 underline underline-offset-4"><ArrowLeft size={15} aria-hidden /> Back to RideSpark</Link>
+      </div>
+      <div className="flex flex-1 min-h-0">
       <div className="hidden md:flex">
         <Sidebar active={page} onNavigate={handleNavigate} />
       </div>
 
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-30 md:hidden" onClick={() => setMobileNavOpen(false)}>
-          <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} />
-          <div className="relative h-full w-64" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-30 md:hidden">
+          <button aria-label="Close menu" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 w-full" style={{ background: 'rgba(0,0,0,0.5)' }} />
+          <div className="relative h-full w-64">
             <Sidebar active={page} onNavigate={handleNavigate} />
           </div>
         </div>
@@ -88,7 +105,7 @@ function App() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <div className="md:hidden flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
-          <button onClick={() => setMobileNavOpen(true)} className="focus-ring">
+          <button onClick={() => setMobileNavOpen(true)} className="focus-ring p-2 -m-2" aria-label="Open lab menu">
             <Menu size={20} />
           </button>
           <span className="font-extrabold text-[18px] tracking-[-0.05em]">RideSpark</span>
@@ -142,8 +159,9 @@ function App() {
           {page === 'integration' && <IntegrationPage />}
         </div>
       </div>
+      </div>
     </div>
   );
 }
 
-export default App;
+export default LabApp;

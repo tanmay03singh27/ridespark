@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
 @import "tailwindcss";
 
 :root {
@@ -64,3 +71,34 @@ button { cursor: pointer; }
 .outline-button { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .lift:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(25,61,45,.09); border-color: #c3d6c5; }
+
+/* Platform screens. Same palette as above: these only add shapes, plus one darker red for text. */
+:root { --danger-text: #a83a3a; --danger-soft: #fbeaea; --warn-text: #80520f; }
+
+.muted { color: var(--text-muted); }
+.error-text { color: var(--danger-text); }
+.error-box { color: var(--danger-text); background: var(--danger-soft); }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; }
+/* Needed because the "button { font: inherit }" rule above outranks Tailwind's text classes. */
+.button-text { font-size: 14px; font-weight: 700; }
+.danger-button { background: var(--danger-text); color: #fff; }
+.input {
+  width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid #a9b9ae; background: var(--surface); color: var(--text); font: inherit; font-size: 16px;
+}
+.input[aria-invalid='true'] { border-color: var(--danger-text); }
+.input:disabled { background: var(--bg-raised); color: var(--text-muted); }
+.badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.badge-good { color: #12593e; background: var(--growth-soft); }
+.badge-warn { color: var(--warn-text); background: var(--spark-soft); }
+.badge-neutral { color: #4f5f57; background: var(--bg-raised); }
+.link { color: var(--growth); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }
+.dialog { margin: auto; width: min(440px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 22px; color: var(--text); background: var(--surface); }
+.dialog::backdrop { background: rgba(24, 49, 42, .45); }
+.skip-link { position: absolute; left: 16px; top: -60px; z-index: 2000; padding: 10px 16px; border-radius: 12px; background: var(--growth); color: #fff; font-weight: 700; }
+.skip-link:focus { top: 12px; }
+.map { height: 320px; border-radius: 22px; border: 1px solid var(--border); isolation: isolate; }
+.map .leaflet-container, .map.leaflet-container { font: inherit; }
+.map-pin { display: grid !important; place-items: center; border-radius: 999px; border: 2px solid #fff; color: #fff; font-weight: 800; font-size: 13px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.map-pin-start { background: var(--growth); }
+.map-pin-end { background: #b4500f; }
