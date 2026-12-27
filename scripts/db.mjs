@@ -42,8 +42,20 @@ function initialise() {
   }
 }
 
+/** True when our server answers, including one started from another copy of this project. */
+async function isReachable() {
+  const client = new pg.Client({ connectionString: ADMIN_URL, connectionTimeoutMillis: 3000 });
+  try {
+    await client.connect();
+    await client.end();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function start() {
-  if (isRunning()) return console.log(`PostgreSQL is already running on port ${PORT}.`);
+  if (await isReachable()) return console.log(`PostgreSQL is already running on port ${PORT}.`);
   if (!existsSync(path.join(DATA, 'PG_VERSION'))) initialise();
   // stdio must be ignored: the server would otherwise keep our pipes open and this script would hang.
   const args = ['start', '-w', '-D', DATA, '-l', LOG, '-o', `-p ${PORT} -c listen_addresses=localhost`];
