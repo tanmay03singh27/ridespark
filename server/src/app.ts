@@ -9,6 +9,7 @@ import { apiNotFound, errorHandler } from './lib/errors.ts';
 import { loadUser } from './lib/session.ts';
 import { authRoutes, profileRoutes } from './routes/auth.ts';
 import { bookingRoutes, rideBookingRoutes } from './routes/bookings.ts';
+import { notificationRoutes } from './routes/notifications.ts';
 import { rideRoutes } from './routes/rides.ts';
 import type { Geo } from './services/geo.ts';
 
@@ -68,6 +69,7 @@ export function createApp(deps: Deps) {
   api.use('/rides/:rideId/bookings', rideBookingRoutes(deps));
   api.use('/rides', rideRoutes(deps));
   api.use('/bookings', bookingRoutes(deps));
+  api.use('/notifications', notificationRoutes(deps));
   api.use(apiNotFound);
   app.use('/api', api);
 
